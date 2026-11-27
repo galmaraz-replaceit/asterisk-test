@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio local para verificar marcado telefónico con Asterisk en Uruguay.">
+  <title>SIP Lab · Uruguay</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2-2-5Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3-1 3-3 1-2 4 2 2 0 3 4 3 3-1 3 1 4-3v-3l2-2-2-4-3-1-1-3Z"/><circle cx="12" cy="11" r="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7l1 2 1-2h7v15h-7l-1 1-1-1H4Z"/><path d="M12 6v14M7 8h2m-2 4h2m6-4h2m-2 4h2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6h.01M7 17h.01M12 6h5m-5 11h5"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="8" height="6" rx="1"/><rect x="14" y="16" width="8" height="6" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+</defs></svg>
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="SIP Lab, inicio"><span class="brand-mark">✳</span><span>SIP<span class="brand-light"> Lab</span><small>ASTERISK / URUGUAY</small></span></a>
+  <div class="workspace-label">ESPACIO DE PRUEBAS</div>
+  <nav aria-label="Navegación principal">
+    <button class="nav-button selected" data-view="lab"><svg><use href="#i-grid"/></svg>Laboratorio</button>
+    <button class="nav-button" data-view="history"><svg><use href="#i-clock"/></svg>Historial<span id="history-count" class="nav-count">0</span></button>
+    <button class="nav-button" data-view="config"><svg><use href="#i-settings"/></svg>Configuración</button>
+  </nav>
+  <div class="sidebar-bottom"><button id="guide-button" class="nav-button"><svg><use href="#i-book"/></svg>Guía de conexión</button><div class="local-label"><span class="local-icon">⌘</span><div>Entorno local<small>Laboratorio de telefonía</small></div><span class="version">v1.0</span></div></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> Uruguay <span>/</span> <strong id="breadcrumb-current">Laboratorio</strong></div><div class="topbar-right"><span id="stream-status" class="connection-label">Conectando panel…</span><span class="avatar">UY</span></div></header>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">TELEFONÍA · SIP / UDP</div><h1 id="page-title">Laboratorio de marcado</h1><p id="page-description">Probá la troncal, seguí la llamada y revisá cada respuesta.</p></div><a class="button secondary" href="/api/export" download><svg><use href="#i-download"/></svg>Exportar diagnóstico</a></div>
+    <div id="mode-banner" class="notice"><span class="notice-symbol">i</span><div><strong>Conectando al laboratorio</strong><span>Esperando información del servidor.</span></div><span class="pill">LOCAL</span></div>
+    <section id="view-lab" class="view">
+      <div class="metrics">
+        <article class="metric"><div class="metric-label"><svg><use href="#i-network"/></svg>GATEWAY SELECCIONADO<span class="tag">UDP</span></div><strong id="gateway-address" class="mono">192.0.2.10<span>:5060</span></strong><small id="gateway-caption">Destino de señalización SIP</small></article>
+        <article class="metric"><div class="metric-label"><svg><use href="#i-server"/></svg>CONEXIÓN ASTERISK</div><strong id="ami-state">Esperando…</strong><small id="ami-caption">Interfaz AMI · puerto 5038</small></article>
+        <article class="metric"><div class="metric-label"><svg><use href="#i-activity"/></svg>ÚLTIMA PRUEBA<span id="call-mode" class="tag">—</span></div><strong id="last-state">Sin pruebas</strong><small id="last-caption">Tu primera prueba aparecerá aquí</small></article>
+      </div>
+      <div class="lab-grid">
+        <section class="card dial-card"><div class="card-title"><div><svg><use href="#i-phone"/></svg><h2>Nueva prueba</h2></div><span class="tag">SALIENTE</span></div>
+          <form id="call-form">
+            <label for="endpoint">Troncal de salida</label><div class="select-wrap"><select id="endpoint" name="endpoint"><option value="uy-public">Gateway público · 192.0.2.10:5060</option><option value="uy-private">Troncal privada · 192.0.2.20:5060</option></select><svg><use href="#i-chevron"/></svg></div>
+            <label for="caller-id">Número de origen <span>Caller ID</span></label><input id="caller-id" name="callerId" type="tel" placeholder="Ej. 24001234" autocomplete="off" maxlength="40" required><p class="field-help">Usá un número autorizado por la central.</p>
+            <label for="destination">Número de destino</label><div class="phone-input"><span>UY</span><input id="destination" name="destination" type="tel" placeholder="Ej. 099 123 456" autocomplete="off" maxlength="40" required></div>
+            <label for="format">Formato de marcado</label><div class="select-wrap"><select id="format" name="format"><option value="national">Nacional · 099123456 / 24001234</option><option value="e164">E.164 · +59899123456</option><option value="international">Internacional · 59899123456</option><option value="nsn">Sin prefijo · 99123456</option><option value="raw">Literal · tal como lo ingresaste</option></select><svg><use href="#i-chevron"/></svg></div>
+            <details class="advanced"><summary>Tiempos de la prueba<svg><use href="#i-chevron"/></svg></summary><div class="time-fields"><div><label for="timeout">Espera de respuesta</label><input id="timeout" type="number" value="30" min="10" max="60" required><small>10–60 segundos</small></div><div><label for="duration">Tono al atender</label><input id="duration" type="number" value="10" min="3" max="30" required><small>3–30 segundos</small></div></div></details>
+            <div class="dial-preview"><span>NÚMERO QUE SE ENVIARÁ</span><strong id="dialed-number">—</strong><small id="preview-hint">Ingresá un destino para revisar el marcado.</small></div>
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+            <button id="dial-button" class="button primary full" type="submit" disabled><svg><use href="#i-phone"/></svg><span>Iniciar prueba</span></button>
+            <p id="dial-footnote" class="form-footnote">Una llamada por vez. Corte automático al finalizar el tono.</p>
+          </form>
+        </section>
+        <div class="right-stack">
+          <section class="card route-card"><div class="card-title"><div><svg><use href="#i-network"/></svg><h2>Ruta de la llamada</h2></div><span class="tag">PJSIP</span></div>
+            <div class="route"><div class="route-node"><div class="node-icon"><svg><use href="#i-server"/></svg></div><strong>Asterisk</strong><small>Local · puerto 5060</small></div><div class="route-line"><span>SIP / UDP</span><div></div><small>G.711 μ-law</small></div><div class="route-node"><div class="node-icon gateway"><svg><use href="#i-network"/></svg></div><strong id="route-name">Gateway público</strong><small id="route-address" class="mono">192.0.2.10:5060</small></div></div>
+            <div class="route-bottom"><span><svg><use href="#i-check"/></svg>DTMF RFC 4733</span><span>Idioma <strong>es</strong></span><span>Autenticación <strong>por IP</strong></span></div>
+            <div class="route-note">El host privado y el gateway público son rutas de prueba independientes. La central debe confirmar cuál utilizar.</div>
+          </section>
+          <section class="card session-card"><div class="card-title"><div><svg><use href="#i-activity"/></svg><h2>Seguimiento de la prueba</h2></div><span id="session-badge" class="pill neutral">EN ESPERA</span></div>
+            <div id="session-empty" class="empty-session"><span class="empty-signal"><svg><use href="#i-activity"/></svg></span><h3>Todo listo para la primera prueba</h3><p>Ingresá los números y revisá el formato.<br>Acá vas a ver cómo avanza la llamada.</p></div>
+            <div id="session-content" hidden><div class="session-numbers"><div><span>ORIGEN</span><strong id="session-from"></strong></div><span class="separator">→</span><div><span>DESTINO ENVIADO</span><strong id="session-to"></strong></div></div><ol class="call-steps"><li data-step="dialing"><span></span>Enviando</li><li data-step="ringing"><span></span>Llamando</li><li data-step="answered"><span></span>Atendida</li><li data-step="completed"><span></span>Finalizada</li></ol><p id="session-detail"></p><div class="session-footer"><code id="session-id"></code><button id="hangup-button" class="button danger small" hidden>Finalizar llamada</button></div></div>
+          </section>
+          <section class="diagnostic-strip"><div><h3>Comprobá la conexión SIP</h3><p>Enviá OPTIONS al gateway, sin iniciar una llamada.</p></div><button id="qualify-button" class="button secondary small"><svg><use href="#i-activity"/></svg>Probar conexión</button></section>
+        </div>
+      </div>
+      <section class="console-card"><div class="console-header"><div><span class="terminal-symbol">&gt;_</span><h2>Consola de eventos</h2><span id="log-count" class="console-count">0</span></div><div class="console-actions"><label class="trace-toggle"><input id="trace-toggle" type="checkbox">Capturar SIP</label><button id="pause-logs" class="console-button">Pausar</button><button id="clear-logs" class="console-button">Limpiar vista</button></div></div><div class="console-filters"><div class="filter-tabs" role="group" aria-label="Origen de logs"><button class="active" data-source="all">Todos</button><button data-source="asterisk">Asterisk</button><button data-source="ami">AMI</button><button data-source="demo">Simulación</button></div><label for="log-search" class="sr-only">Buscar en los logs</label><input id="log-search" type="search" placeholder="Filtrar eventos…"><label for="log-level" class="sr-only">Nivel de log</label><select id="log-level"><option value="all">Todos los niveles</option><option value="warning">Advertencias</option><option value="error">Errores</option></select></div><div id="logs" class="logs" role="log" aria-live="off" tabindex="0"><p class="empty-log">Esperando eventos del laboratorio…</p></div><div class="console-footer"><span id="log-status">Actualización en vivo</span><span>AMI + /var/log/asterisk/full</span></div></section>
+    </section>
+    <section id="view-history" class="view" hidden><section class="card"><div class="card-title"><div><svg><use href="#i-clock"/></svg><h2>Pruebas recientes</h2></div><span class="tag">ÚLTIMAS 200</span></div><div class="table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Origen</th><th>Destino enviado</th><th>Gateway</th><th>Modo</th><th>Resultado</th><th></th></tr></thead><tbody id="history-body"></tbody></table></div><div id="history-empty" class="empty-session"><h3>Todavía no hay pruebas</h3><p>Las pruebas se guardan localmente y sobreviven a reinicios.</p></div></section></section>
+    <section id="view-config" class="view" hidden><div class="config-grid"><section class="card"><div class="card-title"><div><svg><use href="#i-settings"/></svg><h2>Referencia chan_sip</h2></div><span class="tag">CHAN_SIP</span></div><pre class="config-code">type=peer
+port=5060
+language=es
+insecure=port,invite
+host=192.0.2.20
+dtmfmode=rfc2833
+allow=ulaw</pre><div class="config-note">El ejemplo de referencia usa chan_sip. Este laboratorio usa PJSIP con endpoint, AOR y reconocimiento por IP, sin registro SIP ni contraseña.</div></section><section class="card"><div class="card-title"><div><svg><use href="#i-network"/></svg><h2>Perfil PJSIP seleccionado</h2></div><button id="copy-config" class="button ghost small"><svg><use href="#i-copy"/></svg>Copiar</button></div><pre id="pjsip-preview" class="config-code"></pre><div class="config-note">Para cambiar hosts, puertos o NAT, editá <code>.env</code> y recreá los contenedores. Los cambios de transporte requieren reiniciar Asterisk.</div></section></div><section class="card diagnostics-card"><div class="card-title"><div><svg><use href="#i-server"/></svg><h2>Diagnósticos de Asterisk</h2></div><span class="tag">SOLO CONSULTA</span></div><div class="diagnostic-buttons"><button class="button secondary small" data-diagnostic="endpoints">Endpoints</button><button class="button secondary small" data-diagnostic="contacts">Contactos SIP</button><button class="button secondary small" data-diagnostic="public">Troncal pública</button><button class="button secondary small" data-diagnostic="private">Troncal privada</button><button class="button secondary small" data-diagnostic="channels">Canales activos</button><button class="button secondary small" data-diagnostic="version">Versión</button></div><pre id="diagnostic-output" class="diagnostic-output">Seleccioná un diagnóstico para consultar Asterisk.</pre></section></section>
+    <footer class="page-footer"><span>SIP Lab <span class="footer-divider">/</span> Uruguay</span><span>Un laboratorio para entender cada llamada.</span></footer>
+  </main>
+</div>
+<dialog id="detail-dialog"><div class="dialog-heading"><h2 id="dialog-title">Detalle</h2><button id="close-dialog" class="button ghost small" aria-label="Cerrar">Cerrar ×</button></div><div id="dialog-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>

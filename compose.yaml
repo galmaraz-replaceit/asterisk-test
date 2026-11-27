@@ -1,0 +1,46 @@
+services:
+  asterisk:
+    build:
+      context: .
+      dockerfile: asterisk/Dockerfile
+    env_file: .env
+    ports:
+      - "5060:5060/udp"
+      - "10000-10039:10000-10039/udp"
+    volumes:
+      - asterisk-logs:/var/log/asterisk
+    networks:
+      lab:
+        ipv4_address: 172.28.60.10
+    healthcheck:
+      test: ["CMD", "asterisk", "-rx", "core waitfullybooted"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    env_file: .env
+    environment:
+      APP_HOST: 0.0.0.0
+      LAB_MODE: live
+      AMI_HOST: asterisk
+      ASTERISK_LOG: /var/log/asterisk/full
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:${APP_PORT:-3000}"
+    volumes:
+      - lab-data:/app/data
+      - asterisk-logs:/var/log/asterisk:ro
+    networks: [lab]
+    depends_on:
+      asterisk:
+        condition: service_healthy
+    restart: unless-stopped
+networks:
+  lab:
+    ipam:
+      config:
+        - subnet: 172.28.60.0/24
+volumes:
+  asterisk-logs:
+  lab-data:

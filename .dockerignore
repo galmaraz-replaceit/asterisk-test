@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+data
+logs
+node_modules
+*.sqlite*
+*.db
+*.log
+*.pem
+*.key
+*.pcap
+*.pcapng
+asterisk-uy-diagnostico*.json

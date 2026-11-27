@@ -1,0 +1,55 @@
+# Red interna de pruebas: no publica puertos ni contacta al gateway real.
+services:
+  asterisk:
+    build:
+      context: .
+      dockerfile: asterisk/Dockerfile
+    env_file: .env.integration
+    environment:
+      AMI_PERMIT_NET: 172.28.61.0/255.255.255.0
+      LOCAL_NET: 172.28.61.0/24
+      PUBLIC_SIP_HOST: 172.28.61.20
+      PUBLIC_SIP_PORT: 5080
+      PRIVATE_SIP_HOST: 172.28.61.20
+      PRIVATE_SIP_PORT: 5080
+    volumes:
+      - integration-logs:/var/log/asterisk
+    networks:
+      integration:
+        ipv4_address: 172.28.61.10
+    healthcheck:
+      test: ["CMD", "asterisk", "-rx", "core waitfullybooted"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  probe:
+    build:
+      context: .
+      dockerfile: test/Dockerfile
+    env_file: .env.integration
+    environment:
+      APP_HOST: 127.0.0.1
+      APP_PORT: 3000
+      LAB_MODE: live
+      AMI_HOST: asterisk
+      PUBLIC_SIP_HOST: 172.28.61.20
+      PUBLIC_SIP_PORT: 5080
+      PRIVATE_SIP_HOST: 172.28.61.20
+      PRIVATE_SIP_PORT: 5080
+      DATA_DIR: /tmp/uy-integration-data
+    volumes:
+      - integration-logs:/var/log/asterisk:ro
+    networks:
+      integration:
+        ipv4_address: 172.28.61.20
+    depends_on:
+      asterisk:
+        condition: service_healthy
+networks:
+  integration:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.61.0/24
+volumes:
+  integration-logs:
